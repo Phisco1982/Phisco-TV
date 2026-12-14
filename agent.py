@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Agent : collecte, filtre et teste les chaînes sportives, puis écrit chaines.json."""
+"""Agent : collecte, filtre et teste les chaînes autorisées (sport et généralistes), puis écrit chaines.json."""
 import json, re, sys, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -35,29 +35,32 @@ def lire_autorisees():
         if len(p) == 3:
             manuelles.append({"nom": p[0], "code": p[1].upper(), "url": p[2]})
         else:
-            noms.add(norm(p[0]))
+            noms.add((norm(p[0]), p[1].upper() if len(p) > 1 else ""))
     return noms, manuelles
 
 def main():
     noms, candidats = lire_autorisees()
     chaines, flux, pays, regions, bloc = (charger(n) for n in ("channels", "streams", "countries", "regions", "blocklist"))
     bloquees = {b["channel"] for b in bloc}
-    sport = {c["id"]: c for c in chaines
-             if "sports" in c.get("categories", []) and c["id"] not in bloquees
+    ouvertes = {c["id"]: c for c in chaines
+             if c["id"] not in bloquees
              and not c.get("closed") and not c.get("is_nsfw")}
     a_verifier = []
     for s in flux:
-        c = sport.get(s.get("channel"))
+        c = ouvertes.get(s.get("channel"))
         url = s.get("url", "")
         if not c or not url.startswith("https://") or s.get("referrer") or s.get("user_agent"):
             continue
-        if any(norm(n) in noms for n in [c["name"], *c.get("alt_names", [])]):
+        if any((norm(n), code) in noms for n in [c["name"], *c.get("alt_names", [])] for code in ("", c["country"])):
             candidats.append({"nom": c["name"], "code": c["country"], "url": url})
-        else:
+        elif "sports" in c.get("categories", []) or c["country"] == "SN":
             a_verifier.append(f'{c["name"]} | {c["country"]} | {url}')
 
+    # Les pages officielles (autres que .m3u8) sont gardées telles quelles
+    for c in candidats:
+        c["page"] = ".m3u8" not in c["url"]
     with ThreadPoolExecutor(20) as ex:
-        ok = list(ex.map(fonctionne, [c["url"] for c in candidats]))
+        ok = list(ex.map(lambda c: c["page"] or fonctionne(c["url"]), candidats))
     final = {}
     for c, bon in zip(candidats, ok):
         if bon:
@@ -75,7 +78,7 @@ def main():
 
     if not final:
         sys.exit("Aucune chaîne valide : l'ancien chaines.json est conservé.")
-    liste = sorted(final.values(), key=lambda c: (c["groupe"], c["nom"]))
+    liste = sorted(final.values(), key=lambda c: (c["code"] != "SN", c["groupe"], c["nom"]))
     json.dump(liste, open("chaines.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open("a_verifier.txt", "w", encoding="utf-8").write("\n".join(sorted(a_verifier)))
     print(f"{len(liste)} chaînes publiées, {len(a_verifier)} liens à vérifier.")

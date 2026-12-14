@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stade TV</title>
+<title>Phisco TV</title>
 <style>
 :root{color-scheme:light dark;--fond:#eef3ef;--carte:#fff;--texte:#10261c;--accent:#0b7a46}
 @media(prefers-color-scheme:dark){:root{--fond:#0d1f17;--carte:#173026;--texte:#eaf5ee;--accent:#f4d03f}}
@@ -17,7 +17,7 @@ button[aria-pressed=true],button:focus-visible{border-color:var(--accent)}
 </style>
 </head>
 <body>
-<h1>Stade TV</h1>
+<h1>Phisco TV</h1>
 <video id="ecran" controls playsinline></video>
 <p id="etat" role="status">Choisissez une chaîne.</p>
 <input id="q" type="search" placeholder="Nom de la chaîne, puis Entrée" aria-label="Rechercher une chaîne" autocomplete="off">
@@ -28,6 +28,7 @@ const $=id=>document.getElementById(id);
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z0-9+]/g,"");
 let chaines=[],visibles=[],hls,actuelle,minuteur;
 function jouer(c){
+  if(c.page){location.assign(c.url);return}
   if(actuelle===c.url)return;
   actuelle=c.url;
   const v=$("ecran"), echec=()=>{$("etat").textContent=c.nom+" est indisponible. Essayez une autre chaîne."};
@@ -54,7 +55,7 @@ function afficher(){
       grille=document.createElement("div");grille.className="grille";
       zone.append(h,grille);
     }
-    const b=document.createElement("button");b.textContent=c.nom;
+    const b=document.createElement("button");b.textContent=c.nom+(c.page?" (site officiel)":"");
     b.setAttribute("aria-pressed",c.url===actuelle);b.onclick=()=>jouer(c);grille.append(b);
   }
 }

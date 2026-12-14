@@ -6,3 +6,16 @@ L'Equipe
 Sportitalia
 Real Madrid TV
 CBS Sports HQ
+
+# Sénégal : pages des diffuseurs (s'ouvrent dans le navigateur)
+RTS 1 | SN | https://www.rts.sn/
+2STV | SN | https://2stv.net/
+TFM | SN | https://tfm.sn/
+Sen TV | SN | https://dmedia.sn/
+Walf TV | SN | https://walf-groupe.com/
+
+# Chaînes internationales (surtout information)
+France 24 | FR
+Africanews
+Al Jazeera | QA
+DW English
