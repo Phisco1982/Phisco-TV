@@ -22,6 +22,27 @@ DW English
 
 # Chaînes françaises
 TF1 | FR | https://www.tf1.fr/tf1/direct
-France TV | FR | https://www.france.tv/
+TMC | FR | https://www.tf1.fr/
+TFX | FR | https://www.tf1.fr/
+LCI | FR | https://www.tf1.fr/
+TF1 Séries Films | FR | https://www.tf1.fr/
+France 2 | FR | https://www.france.tv/
+France 3 | FR | https://www.france.tv/
+France 4 | FR | https://www.france.tv/
+France 5 | FR | https://www.france.tv/
+Franceinfo | FR | https://www.france.tv/
 M6 | FR | https://www.m6.fr/
+W9 | FR | https://www.m6.fr/
+6ter | FR | https://www.m6.fr/
+Gulli | FR | https://www.m6.fr/
 Arte | FR | https://www.arte.tv/fr/direct/
+BFMTV | FR | https://rmcplus.fr/
+RMC Story | FR | https://rmcplus.fr/
+RMC Découverte | FR | https://rmcplus.fr/
+RMC Life | FR | https://rmcplus.fr/
+LCP Public Sénat | FR | https://lcp.fr/
+CNEWS | FR | https://www.cnews.fr/
+CStar | FR | https://www.canalplus.com/
+T18 | FR | https://t18.fr/direct
+Novo19 | FR | https://novo19.fr/
+L'Équipe (site officiel) | FR | https://www.lequipe.fr/tv/
