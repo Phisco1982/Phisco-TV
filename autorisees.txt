@@ -1,0 +1,8 @@
+# Une chaîne par ligne. N'ajoutez que des diffusions gratuites et officielles.
+# Lien officiel ajouté à la main : Nom | code pays | https://.../flux.m3u8
+Red Bull TV
+FIFA+
+L'Equipe
+Sportitalia
+Real Madrid TV
+CBS Sports HQ

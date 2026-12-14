@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stade TV</title>
+<style>
+:root{color-scheme:light dark;--fond:#eef3ef;--carte:#fff;--texte:#10261c;--accent:#0b7a46}
+@media(prefers-color-scheme:dark){:root{--fond:#0d1f17;--carte:#173026;--texte:#eaf5ee;--accent:#f4d03f}}
+body{margin:0 auto;max-width:900px;padding:16px;background:var(--fond);color:var(--texte);font:16px system-ui,sans-serif}
+h1{font-stretch:condensed;font-size:2.2rem;margin:0 0 12px}
+video{position:sticky;top:0;z-index:1;max-height:45vh;width:100%;aspect-ratio:16/9;background:#000}
+input{box-sizing:border-box;width:100%;padding:14px;font:inherit;border:2px solid var(--accent);border-radius:8px;background:var(--carte);color:var(--texte)}
+h2{font-size:1.1rem;border-bottom:3px solid var(--accent)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+button{padding:12px;font:inherit;text-align:left;background:var(--carte);color:inherit;border:2px solid transparent;border-radius:8px;cursor:pointer}
+button[aria-pressed=true],button:focus-visible{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<h1>Stade TV</h1>
+<video id="ecran" controls playsinline></video>
+<p id="etat" role="status">Choisissez une chaîne.</p>
+<input id="q" type="search" placeholder="Nom de la chaîne, puis Entrée" aria-label="Rechercher une chaîne" autocomplete="off">
+<main id="liste"></main>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const norm=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z0-9+]/g,"");
+let chaines=[],visibles=[],hls,actuelle,minuteur;
+function jouer(c){
+  if(actuelle===c.url)return;
+  actuelle=c.url;
+  const v=$("ecran"), echec=()=>{$("etat").textContent=c.nom+" est indisponible. Essayez une autre chaîne."};
+  if(hls){hls.destroy();hls=null}
+  const lancer=()=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
+  $("etat").textContent="En direct : "+c.nom+" ("+c.pays+")";
+  v.onerror=echec;
+  if(window.Hls&&Hls.isSupported()){
+    hls=new Hls();hls.loadSource(c.url);hls.attachMedia(v);
+    hls.on(Hls.Events.MANIFEST_PARSED,lancer);
+    hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)echec()});
+  }else{v.src=c.url;lancer()}
+  afficher();
+}
+function afficher(){
+  const q=norm($("q").value);
+  visibles=chaines.filter(c=>norm(c.nom).includes(q));
+  const zone=$("liste");zone.textContent=visibles.length?"":"Aucune chaîne trouvée.";
+  let groupe,grille;
+  for(const c of visibles){
+    if(c.groupe!==groupe){
+      groupe=c.groupe;
+      const h=document.createElement("h2");h.textContent=groupe;
+      grille=document.createElement("div");grille.className="grille";
+      zone.append(h,grille);
+    }
+    const b=document.createElement("button");b.textContent=c.nom;
+    b.setAttribute("aria-pressed",c.url===actuelle);b.onclick=()=>jouer(c);grille.append(b);
+  }
+}
+const trouver=()=>{const q=norm($("q").value);return q&&(visibles.find(c=>norm(c.nom)===q)||(visibles.length===1&&q.length>2&&visibles[0]))};
+$("q").oninput=()=>{afficher();clearTimeout(minuteur);minuteur=setTimeout(()=>{const c=trouver();if(c)jouer(c)},700)};
+$("q").onkeydown=e=>{if(e.key==="Enter"){clearTimeout(minuteur);const c=trouver()||visibles[0];if(c)jouer(c)}};
+fetch("chaines.json").then(r=>r.json()).then(d=>{chaines=d;afficher()})
+  .catch(()=>{$("etat").textContent="Liste introuvable : lancez agent.py puis un serveur local."});
+</script>
+</body>
+</html>
