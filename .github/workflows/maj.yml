@@ -1,0 +1,23 @@
+name: Mise à jour des chaînes
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 agent.py && cat a_verifier.txt
+      - run: mkdir site && cp index.html chaines.json site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
