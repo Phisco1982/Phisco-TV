@@ -19,3 +19,9 @@ France 24 | FR
 Africanews
 Al Jazeera | QA
 DW English
+
+# Chaînes françaises
+TF1 | FR | https://www.tf1.fr/tf1/direct
+France TV | FR | https://www.france.tv/
+M6 | FR | https://www.m6.fr/
+Arte | FR | https://www.arte.tv/fr/direct/
