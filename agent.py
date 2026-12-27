@@ -25,17 +25,19 @@ def fonctionne(url):
     except Exception:
         return False
 
-EMBED = "https://www.youtube.com/embed/live_stream?autoplay=1&playsinline=1&channel="
+EMBED = "https://www.youtube.com/embed/{}?autoplay=1&playsinline=1"
+UA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9", "Cookie": "CONSENT=YES+1; SOCS=CAI"}
 
-def identifiant_youtube(handle):
-    """Retrouve l'identifiant (UC...) d'une chaîne YouTube à partir de son @nom."""
+def direct_youtube(handle):
+    """Identifiant de la vidéo EN DIRECT de la chaîne, si elle diffuse et autorise l'intégration."""
     try:
-        req = urllib.request.Request("https://www.youtube.com/" + handle, headers={
-            "User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9",
-            "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+        req = urllib.request.Request("https://www.youtube.com/" + handle + "/live", headers=UA)
         html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
-        m = re.search(r'channel/(UC[\w-]{22})"', html) or re.search(r'"channelId":"(UC[\w-]{22})"', html)
-        return m.group(1) if m else None
+        m = re.search(r'rel="canonical" href="https://www.youtube.com/watch\?v=([\w-]{11})"', html)
+        if not m or '"isLiveNow":true' not in html:
+            return None
+        urllib.request.urlopen("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=" + m.group(1), timeout=15)
+        return m.group(1)  # l'oembed répond 200 seulement si l'intégration est autorisée
     except Exception:
         return None
 
@@ -74,11 +76,11 @@ def main():
     for c in candidats:
         c["yt"] = c["url"].startswith("youtube:")
         if c["yt"]:
-            ident = identifiant_youtube(c["url"][8:])
+            ident = direct_youtube(c["url"][8:])
             if not ident:
-                print("YouTube introuvable :", c["nom"])
+                print("Pas en direct (ou intégration interdite) :", c["nom"])
                 continue
-            c["url"] = EMBED + ident
+            c["url"] = EMBED.format(ident)
         valides.append(c)
     candidats = valides
     # Les pages officielles (autres que .m3u8) sont gardées telles quelles
