@@ -46,3 +46,25 @@ CStar | FR | https://www.canalplus.com/
 T18 | FR | https://t18.fr/direct
 Novo19 | FR | https://novo19.fr/
 L'Équipe (site officiel) | FR | https://www.lequipe.fr/tv/
+Olympics | | youtube:@olympics
+FIFA | | youtube:@fifa
+UEFA | | youtube:@uefa
+Red Bull | AT | youtube:@redbull
+World Rugby | | youtube:@worldrugby
+ICC Cricket | | youtube:@icc
+FIBA | | youtube:@fiba
+MotoGP | ES | youtube:@motogp
+Formula 1 | GB | youtube:@formula1
+Real Madrid | ES | youtube:@realmadrid
+FC Barcelona | ES | youtube:@fcbarcelona
+LaLiga | ES | youtube:@laliga
+Bundesliga | DE | youtube:@bundesliga
+Premier League | GB | youtube:@premierleague
+L'Équipe (YouTube) | FR | youtube:@lequipe
+RMC Sport | FR | youtube:@rmcsport
+NBA | US | youtube:@nba
+NFL | US | youtube:@nfl
+MLB | US | youtube:@mlb
+UFC | US | youtube:@ufc
+WWE | US | youtube:@wwe
+DAZN | GB | youtube:@dazn
