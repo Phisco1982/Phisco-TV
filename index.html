@@ -8,6 +8,8 @@
 @media(prefers-color-scheme:dark){:root{--fond:#0d1f17;--carte:#173026;--texte:#eaf5ee;--accent:#f4d03f}}
 body{margin:0 auto;max-width:900px;padding:16px;background:var(--fond);color:var(--texte);font:16px system-ui,sans-serif}
 h1{font-stretch:condensed;font-size:2.2rem;margin:0 0 12px}
+[hidden]{display:none!important}
+iframe{border:0;position:sticky;top:0;z-index:1;max-height:45vh;width:100%;aspect-ratio:16/9;background:#000}
 video{position:sticky;top:0;z-index:1;max-height:45vh;width:100%;aspect-ratio:16/9;background:#000}
 input{box-sizing:border-box;width:100%;padding:14px;font:inherit;border:2px solid var(--accent);border-radius:8px;background:var(--carte);color:var(--texte)}
 h2{font-size:1.1rem;border-bottom:3px solid var(--accent)}
@@ -19,6 +21,7 @@ button[aria-pressed=true],button:focus-visible{border-color:var(--accent)}
 <body>
 <h1>Phisco TV</h1>
 <video id="ecran" controls playsinline></video>
+<iframe id="yt" hidden allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Direct YouTube"></iframe>
 <p id="etat" role="status">Choisissez une chaîne.</p>
 <input id="q" type="search" placeholder="Nom de la chaîne, puis Entrée" aria-label="Rechercher une chaîne" autocomplete="off">
 <main id="liste"></main>
@@ -33,6 +36,9 @@ function jouer(c){
   actuelle=c.url;
   const v=$("ecran"), echec=()=>{$("etat").textContent=c.nom+" est indisponible. Essayez une autre chaîne."};
   if(hls){hls.destroy();hls=null}
+  const f=$("yt");
+  if(c.yt){v.pause();v.hidden=true;f.hidden=false;f.src=c.url;$("etat").textContent="En direct (YouTube) : "+c.nom+". S'il n'y a pas de direct en ce moment, YouTube l'indique.";afficher();return}
+  f.hidden=true;f.src="about:blank";v.hidden=false;
   const lancer=()=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
   $("etat").textContent="En direct : "+c.nom+" ("+c.pays+")";
   v.onerror=echec;
@@ -55,7 +61,7 @@ function afficher(){
       grille=document.createElement("div");grille.className="grille";
       zone.append(h,grille);
     }
-    const b=document.createElement("button");b.textContent=c.nom+(c.page?" (site officiel)":"");
+    const b=document.createElement("button");b.textContent=c.nom+(c.page?" (site officiel)":c.yt?" (YouTube)":"");
     b.setAttribute("aria-pressed",c.url===actuelle);b.onclick=()=>jouer(c);grille.append(b);
   }
 }

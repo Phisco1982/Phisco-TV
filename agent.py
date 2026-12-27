@@ -25,6 +25,20 @@ def fonctionne(url):
     except Exception:
         return False
 
+EMBED = "https://www.youtube.com/embed/live_stream?autoplay=1&playsinline=1&channel="
+
+def identifiant_youtube(handle):
+    """Retrouve l'identifiant (UC...) d'une chaîne YouTube à partir de son @nom."""
+    try:
+        req = urllib.request.Request("https://www.youtube.com/" + handle, headers={
+            "User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9",
+            "Cookie": "CONSENT=YES+1; SOCS=CAI"})
+        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "ignore")
+        m = re.search(r'channel/(UC[\w-]{22})"', html) or re.search(r'"channelId":"(UC[\w-]{22})"', html)
+        return m.group(1) if m else None
+    except Exception:
+        return None
+
 def lire_autorisees():
     noms, manuelles = set(), []
     for ligne in open("autorisees.txt", encoding="utf-8"):
@@ -54,13 +68,24 @@ def main():
         if any((norm(n), code) in noms for n in [c["name"], *c.get("alt_names", [])] for code in ("", c["country"])):
             candidats.append({"nom": c["name"], "code": c["country"], "url": url})
         elif "sports" in c.get("categories", []) or c["country"] == "SN":
-            a_verifier.append(f'{c["name"]} | {c["country"]} | {url}')
+            a_verifier.append((c["name"], c["country"], url))
 
+    valides = []
+    for c in candidats:
+        c["yt"] = c["url"].startswith("youtube:")
+        if c["yt"]:
+            ident = identifiant_youtube(c["url"][8:])
+            if not ident:
+                print("YouTube introuvable :", c["nom"])
+                continue
+            c["url"] = EMBED + ident
+        valides.append(c)
+    candidats = valides
     # Les pages officielles (autres que .m3u8) sont gardées telles quelles
     for c in candidats:
-        c["page"] = ".m3u8" not in c["url"]
+        c["page"] = not c["yt"] and ".m3u8" not in c["url"]
     with ThreadPoolExecutor(20) as ex:
-        ok = list(ex.map(lambda c: c["page"] or fonctionne(c["url"]), candidats))
+        ok = list(ex.map(lambda c: c["page"] or c["yt"] or fonctionne(c["url"]), candidats))
     final = {}
     for c, bon in zip(candidats, ok):
         if bon:
@@ -80,7 +105,11 @@ def main():
         sys.exit("Aucune chaîne valide : l'ancien chaines.json est conservé.")
     liste = sorted(final.values(), key=lambda c: (c["code"] != "SN", c["groupe"], c["nom"]))
     json.dump(liste, open("chaines.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    open("a_verifier.txt", "w", encoding="utf-8").write("\n".join(sorted(a_verifier)))
+    with ThreadPoolExecutor(20) as ex:
+        bons = list(ex.map(lambda t: fonctionne(t[2]), a_verifier))
+    propositions = sorted(" | ".join(t) for t, b in zip(a_verifier, bons) if b)
+    open("a_verifier.txt", "w", encoding="utf-8").write("\n".join(propositions))
+    a_verifier = propositions
     print(f"{len(liste)} chaînes publiées, {len(a_verifier)} liens à vérifier.")
 
 if __name__ == "__main__":
